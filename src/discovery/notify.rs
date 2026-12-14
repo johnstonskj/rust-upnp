@@ -81,9 +81,9 @@ components:
 # Parameters
 
 * `device` - details of the device to publish as a part of the notification message. Not all device
-     fields may be used in all notifications.
+  fields may be used in all notifications.
 * `options` - protocol options such as the specification version to use and any network
-     configuration values.
+  configuration values.
 
 */
 pub fn device_available(device: &mut Device, options: Options) -> Result<(), Error> {
@@ -159,9 +159,9 @@ interface on which the advertisement is sent.
 # Parameters
 
 * `device` - details of the device to publish as a part of the notification message. Not all device
-     fields may be used in all notifications.
+  fields may be used in all notifications.
 * `options` - protocol options such as the specification version to use and any network
-     configuration values.
+  configuration values.
 
 */
 pub fn device_update(device: &mut Device, options: Options) -> Result<(), Error> {
@@ -219,9 +219,9 @@ request must have method `NOTIFY` and `ssdp:byeby`e in the `NTS` header in the f
 # Parameters
 
 * `device` - details of the device to publish as a part of the notification message. Not all device
-     fields may be used in all notifications.
+  fields may be used in all notifications.
 * `options` - protocol options such as the specification version to use and any network
-     configuration values.
+  configuration values.
 
 */
 pub fn device_unavailable(device: &mut Device, options: Options) -> Result<(), Error> {
