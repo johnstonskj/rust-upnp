@@ -47,25 +47,29 @@ pub trait RootWritable<T: Write>: Writable<T> {
 
 pub fn start<T: Write>(writer: &mut Writer<T>) -> Result<(), quick_xml::Error> {
     writer
-        .write_event(Event::Decl(BytesDecl::new(XML_DECL_VERSION, None, None)))
-        .map(|_| ())
+        .write_event(Event::Decl(BytesDecl::new(
+            &String::from_utf8_lossy(XML_DECL_VERSION),
+            None,
+            None,
+        )))
+        .map_err(quick_xml::Error::from)
 }
 
 pub fn element<T: Write>(
     writer: &mut Writer<T>,
     name: &'static [u8],
 ) -> Result<(), quick_xml::Error> {
-    writer.write_event(Event::Start(BytesStart::borrowed_name(name)))?;
+    writer.write_event(Event::Start(BytesStart::new(String::from_utf8_lossy(name))))?;
     writer
-        .write_event(Event::End(BytesEnd::borrowed(name)))
-        .map(|_| ())
+        .write_event(Event::End(BytesEnd::new(String::from_utf8_lossy(name))))
+        .map_err(quick_xml::Error::from)
 }
 
 pub fn start_element<T: Write>(
     writer: &mut Writer<T>,
     name: &'static [u8],
 ) -> Result<Element, quick_xml::Error> {
-    writer.write_event(Event::Start(BytesStart::borrowed_name(name)))?;
+    writer.write_event(Event::Start(BytesStart::new(String::from_utf8_lossy(name))))?;
     Ok(Element { name })
 }
 
@@ -78,7 +82,7 @@ pub fn start_ns_element<T: Write>(
     let xmlns = [
         XML_ATTR_NAMESPACE,
         if prefix.is_some() { ":" } else { "" },
-        if let Some(p) = prefix { p } else { "" },
+        prefix.unwrap_or_default(),
     ]
     .concat();
 
@@ -91,7 +95,7 @@ pub fn start_element_with<T: Write>(
     name: &'static [u8],
     attrs: Vec<(&str, &str)>,
 ) -> Result<Element, quick_xml::Error> {
-    let mut element = BytesStart::borrowed_name(name);
+    let mut element = BytesStart::new(String::from_utf8_lossy(name));
     for (name, value) in attrs {
         element.push_attribute(Attribute::from((name, value)));
     }
@@ -101,8 +105,8 @@ pub fn start_element_with<T: Write>(
 
 pub fn end_element<T: Write>(writer: &mut Writer<T>, name: &[u8]) -> Result<(), quick_xml::Error> {
     writer
-        .write_event(Event::End(BytesEnd::borrowed(name)))
-        .map(|_| ())
+        .write_event(Event::End(BytesEnd::new(String::from_utf8_lossy(name))))
+        .map_err(quick_xml::Error::from)
 }
 
 pub fn text_element<T: Write>(
@@ -111,7 +115,9 @@ pub fn text_element<T: Write>(
     content: &[u8],
 ) -> Result<(), quick_xml::Error> {
     let element = start_element(writer, name)?;
-    writer.write_event(Event::Text(BytesText::from_plain(content)))?;
+    writer.write_event(Event::Text(BytesText::new(&String::from_utf8_lossy(
+        content,
+    ))))?;
     element.end(writer)
 }
 
